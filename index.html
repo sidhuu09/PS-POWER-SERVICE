@@ -658,9 +658,10 @@ import {
   getFirestore,
   doc,
   setDoc,
-  serverTimestamp
+  serverTimestamp,
+  collection,
+  onSnapshot
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-
 const firebaseConfig={
   apiKey:"AIzaSyBx8j_W3h49Ypj0VakLSPqut3OXNa5HuxI",
   authDomain:"ps-power-service-68007.firebaseapp.com",
@@ -674,6 +675,135 @@ const ADMIN_UID="UYYO1vO5zBOPIOvVgP3JnXuGP6C2";
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
+  /* =====================================
+   LIVE CURRENT WORK - HOME PAGE
+===================================== */
+
+const publicWorkList = document.getElementById("publicWorkList");
+
+function escapeWorkText(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[char]));
+}
+
+function isSafeWorkImage(url){
+  try{
+    return new URL(url).protocol === "https:";
+  }catch{
+    return false;
+  }
+}
+
+function renderPublicWorks(snapshot){
+
+  if(!publicWorkList) return;
+
+  if(snapshot.empty){
+    publicWorkList.innerHTML = `
+      <div class="public-empty">
+        <h3>No Current Work Available</h3>
+        <p>Our latest work updates will appear here.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const works = snapshot.docs.map(document => ({
+    id: document.id,
+    ...document.data()
+  }));
+
+  works.sort((a,b) =>
+    (b.createdAt?.seconds || 0) -
+    (a.createdAt?.seconds || 0)
+  );
+
+  publicWorkList.innerHTML = works.map(work => {
+
+    const status =
+      work.status === "completed" ? "completed" : "ongoing";
+
+    const image = isSafeWorkImage(work.imageUrl || "")
+      ? `
+        <img
+          src="${escapeWorkText(work.imageUrl)}"
+          alt="${escapeWorkText(work.title || "Electrical Work")}"
+          loading="lazy"
+          onerror="this.style.display='none'">
+      `
+      : "";
+
+    return `
+      <article class="public-work-card">
+        ${image}
+
+        <div class="public-work-content">
+
+          <span class="public-status ${status}">
+            ${status.toUpperCase()}
+          </span>
+
+          <h3>${escapeWorkText(work.title || "Electrical Work")}</h3>
+
+          <p><strong>Service:</strong>
+            ${escapeWorkText(work.service || "-")}
+          </p>
+
+          <p><strong>Location:</strong>
+            ${escapeWorkText(work.location || "-")}
+          </p>
+
+          <p><strong>Work Date:</strong>
+            ${escapeWorkText(work.workDate || "-")}
+          </p>
+
+          ${
+            work.description
+              ? `<p>${escapeWorkText(work.description)}</p>`
+              : ""
+          }
+
+        </div>
+      </article>
+    `;
+
+  }).join("");
+}
+
+/* REAL-TIME FIRESTORE LISTENER */
+
+function loadPublicCurrentWorks(){
+
+  if(!publicWorkList) return;
+
+  publicWorkList.innerHTML = "<p>Loading current work...</p>";
+
+  onSnapshot(
+    collection(db, "currentWorks"),
+
+    snapshot => {
+      renderPublicWorks(snapshot);
+    },
+
+    error => {
+      console.error("Current Work Error:", error);
+
+      publicWorkList.innerHTML = `
+        <div class="public-empty">
+          <h3>Unable to Load Current Work</h3>
+          <p>Please try again later.</p>
+        </div>
+      `;
+    }
+  );
+}
+
+loadPublicCurrentWorks();
 const $=id=>document.getElementById(id);
 
 let busy=false;
