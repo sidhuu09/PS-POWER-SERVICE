@@ -63,6 +63,38 @@ td select{min-width:110px}
  .no-print{display:none!important}
  .receipt{box-shadow:none;margin:0 auto}
 }
+ 
+.work-item{
+  border:1px solid #ddd;
+  padding:14px;
+  border-radius:10px;
+  margin:12px 0;
+  background:#fff;
+}
+.work-item img{
+  width:100%;
+  max-width:280px;
+  height:170px;
+  object-fit:cover;
+  border-radius:8px;
+}
+.work-badge{
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:6px;
+  font-weight:bold;
+  font-size:12px;
+  margin:5px 0;
+}
+.work-ongoing{
+  background:#e4f7e9;
+  color:#168a45;
+}
+.work-completed{
+  background:#e8efff;
+  color:#174ea6;
+}
+
 </style>
 </head>
 
@@ -241,6 +273,68 @@ Customer UTR ନମ୍ବର ଓ Payment App Name ନିଜ UPI transaction hist
 <p id="designFilterSummary" class="filter-summary">Showing all designs.</p>
 <div id="designGallery" class="gallery">Loading designs...</div>
 </section>
+ 
+
+<!-- LIVE WORK MANAGEMENT -->
+<section class="card">
+  <h3>⚡ Manage Current Work</h3>
+  <p class="small">Add work here. It will automatically appear on the Home Page.</p>
+
+  <form id="currentWorkForm">
+    <label>Work Title</label>
+    <input id="workTitle" required maxlength="100"
+      placeholder="Example: House Wiring">
+
+    <label>Service Type</label>
+    <select id="workService" required>
+      <option value="">Select Service</option>
+      <option>Electrical Wiring</option>
+      <option>House Wiring</option>
+      <option>Lenter Piping</option>
+      <option>Fan Repair</option>
+      <option>Motor Repair</option>
+      <option>Wall Piping</option>
+      <option>Electrical Repair</option>
+      <option>Fan Installation</option>
+      <option>LED Light Installation</option>
+      <option>Switch Board Fitting</option>
+      <option>Inverter Installation</option>
+      <option>MCB & DB Board Work</option>
+      <option>Other Electrical Service</option>
+    </select>
+
+    <label>Work Location (Public Area Only)</label>
+    <input id="workLocation" required maxlength="100"
+      placeholder="Example: Dakuluguda">
+
+    <label>Work Date</label>
+    <input id="workDate" type="date" required>
+
+    <label>Work Photo URL (HTTPS)</label>
+    <input id="workImage" type="url"
+      placeholder="https://...">
+
+    <label>Work Description</label>
+    <textarea id="workDescription" maxlength="500"
+      placeholder="Describe the work..."></textarea>
+
+    <label>Work Status</label>
+    <select id="workStatus">
+      <option value="ongoing">Ongoing</option>
+      <option value="completed">Completed</option>
+    </select>
+
+    <button class="green" id="workSubmit" type="submit">
+      Add New Work
+    </button>
+    <button class="dark" id="workCancel" type="button"
+      style="display:none">Cancel Edit</button>
+  </form>
+
+  <hr>
+  <h3>Current Work List</h3>
+  <div id="currentWorkList">Loading works...</div>
+</section>
 
 <!-- MULTIPLE DESIGN REQUESTS -->
 <section class="card">
@@ -294,7 +388,9 @@ const $=id=>document.getElementById(id);
 
 let isAdmin=false;
 let bookings=[];
-let designs=[];
+let designs=[]; 
+let currentWorks=[];
+let editingWorkId=null;
 let editingDesignId=null;
 let messagingInstance=null;
 let foregroundListenerStarted=false;
@@ -335,6 +431,7 @@ onAuthStateChanged(auth,user=>{
 
  loadBookings();
  loadDesigns();
+ loadCurrentWorks();
  loadDesignRequests();
  loadAdminNotifications();
 });
@@ -1275,6 +1372,231 @@ $("waDate").min=[
  String(today.getMonth()+1).padStart(2,"0"),
  String(today.getDate()).padStart(2,"0")
 ].join("-");
+
+/* ==================================
+   LIVE CURRENT WORK MANAGEMENT
+================================== */
+
+function loadCurrentWorks(){
+
+ onSnapshot(collection(db,"currentWorks"),snapshot=>{
+
+  currentWorks=snapshot.docs.map(d=>({
+   id:d.id,...d.data()
+  }));
+
+  currentWorks.sort((a,b)=>
+   (b.createdAt?.seconds||0)-
+   (a.createdAt?.seconds||0)
+  );
+
+  renderCurrentWorks();
+
+ },error=>{
+  $("currentWorkList").textContent=
+   "Work loading error: "+error.message;
+ });
+}
+
+function renderCurrentWorks(){
+
+ const list=$("currentWorkList");
+
+ if(!currentWorks.length){
+  list.innerHTML="<p>No work added yet.</p>";
+  return;
+ }
+
+ list.innerHTML=currentWorks.map(w=>{
+
+  const status=w.status||"ongoing";
+
+  return `
+   <div class="work-item">
+
+    ${validImageUrl(w.imageUrl||"")
+     ?`<img src="${safe(w.imageUrl)}" alt="Work photo">`
+     :""}
+
+    <h3>${safe(w.title)}</h3>
+
+    <p><b>Service:</b> ${safe(w.service)}</p>
+    <p><b>Location:</b> ${safe(w.location)}</p>
+    <p><b>Date:</b> ${safe(w.workDate)}</p>
+    <p>${safe(w.description||"")}</p>
+
+    <span class="work-badge ${
+     status==="completed"?"work-completed":"work-ongoing"
+    }">${status.toUpperCase()}</span>
+
+    <br>
+
+    <button class="dark"
+     data-work-action="edit"
+     data-id="${safe(w.id)}">Edit</button>
+
+    <button class="green"
+     data-work-action="toggle"
+     data-id="${safe(w.id)}">
+     ${status==="completed"?"Mark Ongoing":"Mark Completed"}
+    </button>
+
+    <button class="red"
+     data-work-action="delete"
+     data-id="${safe(w.id)}">Delete</button>
+
+   </div>
+  `;
+
+ }).join("");
+}
+
+function resetWorkForm(){
+
+ editingWorkId=null;
+ $("currentWorkForm").reset();
+
+ $("workSubmit").textContent="Add New Work";
+ $("workCancel").style.display="none";
+}
+
+$("workCancel").addEventListener("click",resetWorkForm);
+
+$("currentWorkForm").addEventListener("submit",async e=>{
+
+ e.preventDefault();
+
+ if(!isAdmin)return;
+
+ const title=$("workTitle").value.trim();
+ const service=$("workService").value;
+ const locationName=$("workLocation").value.trim();
+ const workDate=$("workDate").value;
+ const imageUrl=$("workImage").value.trim();
+ const description=$("workDescription").value.trim();
+ const status=$("workStatus").value;
+
+ if(!title||!service||!locationName||!workDate){
+  alert("Please fill all required fields.");
+  return;
+ }
+
+ if(imageUrl&&!validImageUrl(imageUrl)){
+  alert("Please enter a valid HTTPS image URL.");
+  return;
+ }
+
+ const btn=$("workSubmit");
+ btn.disabled=true;
+
+ try{
+
+  const data={
+   title,
+   service,
+   location:locationName,
+   workDate,
+   imageUrl,
+   description,
+   status,
+   updatedAt:serverTimestamp()
+  };
+
+  if(editingWorkId){
+
+   await updateDoc(
+    doc(db,"currentWorks",editingWorkId),data
+   );
+
+   alert("Work updated successfully.");
+
+  }else{
+
+   await addDoc(collection(db,"currentWorks"),{
+    ...data,
+    createdAt:serverTimestamp()
+   });
+
+   alert("New work added successfully.");
+  }
+
+  resetWorkForm();
+
+ }catch(error){
+
+  alert("Work save error: "+error.message);
+
+ }finally{
+
+  btn.disabled=false;
+ }
+});
+
+$("currentWorkList").addEventListener("click",async e=>{
+
+ const btn=e.target.closest("button[data-work-action]");
+
+ if(!btn||!isAdmin)return;
+
+ const id=btn.dataset.id;
+ const action=btn.dataset.workAction;
+ const work=currentWorks.find(w=>w.id===id);
+
+ if(!work)return;
+
+ try{
+
+  if(action==="edit"){
+
+   editingWorkId=id;
+
+   $("workTitle").value=work.title||"";
+   $("workService").value=work.service||"";
+   $("workLocation").value=work.location||"";
+   $("workDate").value=work.workDate||"";
+   $("workImage").value=work.imageUrl||"";
+   $("workDescription").value=work.description||"";
+   $("workStatus").value=work.status||"ongoing";
+
+   $("workSubmit").textContent="Update Work";
+   $("workCancel").style.display="inline-block";
+
+   $("currentWorkForm").scrollIntoView({
+    behavior:"smooth"
+   });
+
+  }
+
+  if(action==="toggle"){
+
+   const nextStatus=
+    work.status==="completed"?"ongoing":"completed";
+
+   await updateDoc(doc(db,"currentWorks",id),{
+    status:nextStatus,
+    updatedAt:serverTimestamp()
+   });
+
+   alert("Work status updated.");
+  }
+
+  if(action==="delete"){
+
+   if(!confirm("Delete this work permanently?"))return;
+
+   await deleteDoc(doc(db,"currentWorks",id));
+
+   if(editingWorkId===id)resetWorkForm();
+
+   alert("Work deleted successfully.");
+  }
+
+ }catch(error){
+
+  alert("Action error: "+error.message);
+
+ }
+});
 
 </script>
 </body>
