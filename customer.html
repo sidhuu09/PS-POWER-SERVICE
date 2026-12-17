@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="or">
 <head>
@@ -80,6 +79,56 @@ label{font-weight:bold;font-size:14px}
 .booking-success p{line-height:1.55;margin:8px 0}
 .booking-success .call-btn{display:inline-block;margin-top:8px;padding:12px 18px;border-radius:7px;background:#168a45;color:#fff;font-weight:bold;text-decoration:none}
 
+/* RANDOM DISCOUNT CARD */
+.discount-card{
+ background:linear-gradient(135deg,#171717,#383027);
+ color:white;
+ border:2px solid #ffca28;
+ border-radius:14px;
+ padding:18px;
+ margin:16px 0;
+ text-align:center;
+ box-shadow:0 5px 18px #00000025;
+}
+.discount-card .offer-label{
+ display:inline-block;
+ background:#e53935;
+ color:white;
+ padding:6px 13px;
+ border-radius:20px;
+ font-size:12px;
+ font-weight:bold;
+ letter-spacing:1px;
+}
+.discount-card .discount-number{
+ color:#ffca28;
+ font-size:45px;
+ font-weight:900;
+ margin:12px 0;
+}
+.discount-card h3{
+ color:white;
+ margin:5px 0;
+}
+.discount-card p{
+ color:#eee;
+ font-size:13px;
+ line-height:1.5;
+}
+.discount-card .discount-id{
+ background:#ffffff15;
+ border:1px dashed #ffca28;
+ border-radius:7px;
+ padding:9px;
+ margin-top:12px;
+ overflow-wrap:anywhere;
+ font-size:12px;
+}
+.discount-card .discount-note{
+ color:#ffca28;
+ font-weight:bold;
+}
+
 /* CUSTOMER RATING */
 .rating-box{
  background:#fffbea;border:1px solid #ffca28;
@@ -111,6 +160,7 @@ label{font-weight:bold;font-size:14px}
  .design-card img{height:125px}
  .design-card h4{font-size:13px}
  .design-card button{padding:9px 5px;font-size:12px}
+ .discount-card .discount-number{font-size:40px}
 }
 </style>
 </head>
@@ -174,6 +224,7 @@ label{font-weight:bold;font-size:14px}
 Your booking status will be verified by our Admin within <b>1–2 hours</b>.</p>
 <p>If you do not receive any confirmation message from Admin within 2 hours, please contact us by phone.</p>
 <a class="call-btn" href="tel:8144722094">☎ Call Now: 8144722094</a>
+<div id="bookingDiscountCard"></div>
 </div>
 
 <p class="muted">ପ୍ରତ୍ୟେକ Booking ପାଇଁ ₹20 Booking Fee ଦେବାକୁ ପଡ଼ିବ। Admin Payment Verify କରିବେ।</p>
@@ -316,6 +367,57 @@ function formatDate(value){
   const date=value.toDate?value.toDate():new Date(value);
   return date.toLocaleString("en-IN");
  }catch{return "-";}
+}
+
+// RANDOM DISCOUNT GENERATOR
+function generateDiscountPercent(){
+
+ const randomArray=new Uint32Array(1);
+ crypto.getRandomValues(randomArray);
+
+ // Generate a number from 10 to 30 inclusive
+ return 10+(randomArray[0]%21);
+}
+
+// DISCOUNT CARD DESIGN
+function renderDiscountCard(percent,bookingId){
+
+ if(percent===undefined||percent===null)return "";
+
+ const discount=Number(percent);
+
+ if(!Number.isInteger(discount)||discount<10||discount>30){
+  return "";
+ }
+
+ return `
+  <div class="discount-card">
+
+   <span class="offer-label">🎉 SPECIAL CUSTOMER OFFER</span>
+
+   <h3>CONGRATULATIONS!</h3>
+
+   <div class="discount-number">${discount}% OFF</div>
+
+   <h3>You Won a Special Discount!</h3>
+
+   <p>
+    Thank you for booking with
+    <b>PS POWER SERVICE</b>.
+   </p>
+
+   <div class="discount-id">
+    Booking ID: <b>${escapeHTML(bookingId)}</b>
+   </div>
+
+   <p class="discount-note">
+    ✓ Your Discount Is Successfully Saved!
+   </p>
+
+   <p>Valid for this booking only.</p>
+
+  </div>
+ `;
 }
 
 // AUTHENTICATION
@@ -490,7 +592,7 @@ $("enableNotificationsBtn").addEventListener("click",async()=>{
  }
 });
 
-// BOOKING
+// BOOKING WITH RANDOM DISCOUNT
 $("bookingForm").addEventListener("submit",async event=>{
 
  event.preventDefault();
@@ -501,48 +603,83 @@ $("bookingForm").addEventListener("submit",async event=>{
  const address=$("address").value.trim();
  const date=$("date").value;
 
- if(!service||!address||!date)return alert("ସମସ୍ତ ତଥ୍ୟ ପୂରଣ କର।");
+ if(!service||!address||!date){
+  return alert("ସମସ୍ତ ତଥ୍ୟ ପୂରଣ କର।");
+ }
 
  const today=new Date();
+
  const localToday=[
   today.getFullYear(),
   String(today.getMonth()+1).padStart(2,"0"),
   String(today.getDate()).padStart(2,"0")
  ].join("-");
 
- if(date<localToday)return alert("ପୁରୁଣା ତାରିଖ ବାଛିପାରିବ ନାହିଁ।");
+ if(date<localToday){
+  return alert("ପୁରୁଣା ତାରିଖ ବାଛିପାରିବ ନାହିଁ।");
+ }
 
  const button=$("bookingSubmit");
+
  $("bookingSuccess").style.display="none";
+ $("bookingDiscountCard").innerHTML="";
+
  button.disabled=true;
  button.textContent="Submitting...";
 
  try{
 
-  await addDoc(collection(db,"bookings"),{
+  // Generate one discount for this booking
+  const discountPercent=generateDiscountPercent();
+
+  const bookingRef=await addDoc(collection(db,"bookings"),{
+
    userId:currentCustomer.uid,
    customerName:customerProfile.name||currentCustomer.displayName||"Customer",
    customerPhone:customerProfile.phone||"",
    customerEmail:currentCustomer.email||"",
-   service,address,bookingDate:date,
+
+   service,
+   address,
+   bookingDate:date,
+
    bookingFee:20,
    paymentStatus:"pending",
    paymentProofStatus:"not_submitted",
    bookingStatus:"pending",
+
+   // SAVED RANDOM DISCOUNT
+   discountPercent:discountPercent,
+   discountGeneratedAt:serverTimestamp(),
+
    createdAt:serverTimestamp()
+
   });
 
+  // Show the same saved discount immediately
+  $("bookingDiscountCard").innerHTML=
+   renderDiscountCard(discountPercent,bookingRef.id);
+
   $("bookingForm").reset();
+
   $("bookingSuccess").style.display="block";
   $("paymentSection").style.display="block";
 
-  $("paymentSection").scrollIntoView({behavior:"smooth",block:"center"});
+  $("bookingSuccess").scrollIntoView({
+   behavior:"smooth",
+   block:"center"
+  });
 
  }catch(error){
+
+  console.error("Booking error:",error);
   alert("Booking failed: "+error.message);
+
  }finally{
+
   button.disabled=false;
   button.textContent="Submit Booking";
+
  }
 });
 
@@ -697,16 +834,14 @@ $("utrSubmissionList").addEventListener("click",async event=>{
 // CUSTOMER SERVICE RATING
 function renderCustomerRating(b){
 
- // Service Completed ହୋଇନଥିଲେ Rating ଦେଖାଯିବ ନାହିଁ
  if(b.bookingStatus!=="completed"){
   return "";
  }
 
- // Rating ପୂର୍ବରୁ Submit ହୋଇଥିଲେ
  if(b.customerRating!==undefined && b.customerRating!==null){
 
   const rating=Number(b.customerRating);
-  const stars="★".repeat(Math.max(0,Math.min(5,rating)))+
+  const stars="★".repeat(Math.max(0,Math.min(5,rating)) )+
    "☆".repeat(5-Math.max(0,Math.min(5,rating)));
 
   return `
@@ -722,7 +857,6 @@ function renderCustomerRating(b){
   `;
  }
 
- // Rating Submit କରିବା ପାଇଁ Form
  return `
   <div class="rating-box">
    <h4>⭐ Rate Our Service</h4>
@@ -897,7 +1031,11 @@ function renderBookingHistory(){
     <p>Booking Status: <span class="status">${escapeHTML(b.bookingStatus||"pending")}</span></p>
     <p>Payment: <span class="${paid?"verified":"status"}">${paid?"PAID":"PENDING"}</span></p>
     <p>Booking Fee: ₹${Number(b.bookingFee??20)}</p>
+
+    ${renderDiscountCard(b.discountPercent,b.id)}
+
     ${paid?receipt:pendingReceipt}
+
     ${!paid&&b.paymentProofStatus!=="submitted"?`<p class="muted">UTR Number ଏପର୍ଯ୍ୟନ୍ତ Submit ହୋଇନାହିଁ।</p>`:""}
     ${renderCustomerRating(b)}
    </div>
