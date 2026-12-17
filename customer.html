@@ -42,31 +42,21 @@ label{font-weight:bold;font-size:14px}
 
 /* CATEGORY SECTIONS */
 .gallery-section{
- margin:22px 0;
- padding:15px;
- background:#f9fafb;
- border:1px solid #e5e5e5;
- border-radius:12px;
+ margin:22px 0;padding:15px;background:#f9fafb;
+ border:1px solid #e5e5e5;border-radius:12px;
 }
 .gallery-section h3{
- margin:0 0 15px;
- padding:12px;
- background:#171717;
- color:#ffca28;
- border-radius:7px;
- font-size:17px;
+ margin:0 0 15px;padding:12px;background:#171717;
+ color:#ffca28;border-radius:7px;font-size:17px;
 }
 .gallery-section .gallery{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
- gap:14px;
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;
 }
 
 /* PREMIUM RECEIPT */
 .receipt-card{
- background:#101010;color:#f5f5f5;
- border:2px solid #b89442;border-radius:14px;
- padding:20px;margin-top:15px;
+ background:#101010;color:#f5f5f5;border:2px solid #b89442;
+ border-radius:14px;padding:20px;margin-top:15px;
  box-shadow:0 5px 18px #00000025;
 }
 .receipt-header{text-align:center;padding:12px 5px 18px;border-bottom:1px solid #b89442}
@@ -89,6 +79,23 @@ label{font-weight:bold;font-size:14px}
 .booking-success h3{color:#168a45;margin:0 0 10px}
 .booking-success p{line-height:1.55;margin:8px 0}
 .booking-success .call-btn{display:inline-block;margin-top:8px;padding:12px 18px;border-radius:7px;background:#168a45;color:#fff;font-weight:bold;text-decoration:none}
+
+/* CUSTOMER RATING */
+.rating-box{
+ background:#fffbea;border:1px solid #ffca28;
+ border-radius:10px;padding:14px;margin-top:14px;
+}
+.rating-box h4{margin:0 0 10px;color:#171717}
+.rating-box select,.rating-box textarea{
+ width:100%;padding:11px;margin:8px 0;
+ border:1px solid #ccc;border-radius:7px;
+}
+.rating-stars{font-size:22px;color:#e6a500;letter-spacing:2px}
+.rating-success{color:#168a45;font-weight:bold;margin-top:10px}
+.rating-waiting{
+ background:#f4f6fa;padding:12px;border-radius:8px;
+ color:#666;font-size:13px;margin-top:12px;
+}
 
 @media(max-width:500px){
  header h2{font-size:16px}
@@ -119,7 +126,7 @@ label{font-weight:bold;font-size:14px}
 <section class="card">
 <h3>Welcome, <span id="customerName">Customer</span>!</h3>
 <p id="customerEmail" class="muted"></p>
-<p>Service Booking, Payment, Design Gallery ଓ Booking History ଏଠାରେ ଦେଖିପାରିବ।</p>
+<p>Service Booking, Payment, Design Gallery, Rating ଓ Booking History ଏଠାରେ ଦେଖିପାରିବ।</p>
 </section>
 
 <section class="card">
@@ -140,13 +147,13 @@ label{font-weight:bold;font-size:14px}
 <option>Lenter Piping</option>
 <option>Fan Repair</option>
 <option>Motor Repair</option>
- <option>Wall Piping</option>
-  <option>Electrical Repair</option>
-  <option>Fan Installation</option>
-  <option>LED Light Installation</option>
-  <option>Switch Board Fitting</option>
-  <option>Inverter Installation</option>
-  <option>MCB &amp; DB Board Work</option>
+<option>Wall Piping</option>
+<option>Electrical Repair</option>
+<option>Fan Installation</option>
+<option>LED Light Installation</option>
+<option>Switch Board Fitting</option>
+<option>Inverter Installation</option>
+<option>MCB &amp; DB Board Work</option>
 <option>Other Electrical Service</option>
 </select>
 
@@ -187,16 +194,13 @@ Your booking status will be verified by our Admin within <b>1–2 hours</b>.</p>
 <div id="utrSubmissionList">Loading your bookings...</div>
 </section>
 
-<!-- DESIGN GALLERY -->
 <section class="card">
 <h3>4. Our Design Gallery</h3>
 <p class="muted">ପସନ୍ଦର ସର୍ବାଧିକ 10ଟି Design Select କରି Request ପଠାଅ।</p>
 
 <div class="design-counter" id="designCount">Selected Designs: 0 / 10</div>
 
-<div id="designGallery">
-Loading designs...
-</div>
+<div id="designGallery">Loading designs...</div>
 
 <div class="card" style="margin-top:20px;background:#f9fafb">
 <h3>Selected Designs</h3>
@@ -225,8 +229,8 @@ Loading designs...
 </section>
 
 <section class="card">
-<h3>6. My Booking History & Payment Receipts</h3>
-<p class="muted">ତୁମର ସମସ୍ତ Booking ଓ Payment Receipt ଏଠାରେ ଦେଖିପାରିବ।</p>
+<h3>6. My Booking History, Receipts &amp; Ratings</h3>
+<p class="muted">ତୁମର ସମସ୍ତ Booking, Payment Receipt ଓ Service Rating ଏଠାରେ ଦେଖିପାରିବ।</p>
 <div id="bookingList">Loading bookings...</div>
 </section>
 
@@ -690,6 +694,130 @@ $("utrSubmissionList").addEventListener("click",async event=>{
  }
 });
 
+// CUSTOMER SERVICE RATING
+function renderCustomerRating(b){
+
+ // Service Completed ହୋଇନଥିଲେ Rating ଦେଖାଯିବ ନାହିଁ
+ if(b.bookingStatus!=="completed"){
+  return "";
+ }
+
+ // Rating ପୂର୍ବରୁ Submit ହୋଇଥିଲେ
+ if(b.customerRating!==undefined && b.customerRating!==null){
+
+  const rating=Number(b.customerRating);
+  const stars="★".repeat(Math.max(0,Math.min(5,rating)))+
+   "☆".repeat(5-Math.max(0,Math.min(5,rating)));
+
+  return `
+   <div class="rating-box">
+    <h4>⭐ Your Service Rating</h4>
+    <div class="rating-stars">${stars}</div>
+    <p class="rating-success">
+     ✓ You rated this service ${rating}/5 Stars
+    </p>
+    <p><b>Your Review:</b> ${escapeHTML(b.customerReview||"No comment")}</p>
+    <p class="muted">Thank you for your feedback!</p>
+   </div>
+  `;
+ }
+
+ // Rating Submit କରିବା ପାଇଁ Form
+ return `
+  <div class="rating-box">
+   <h4>⭐ Rate Our Service</h4>
+   <p>ତୁମର Service Experience କେମିତି ଥିଲା? ଆମକୁ Rating ଦିଅ।</p>
+
+   <label>Select Star Rating</label>
+   <select id="rating-${escapeHTML(b.id)}">
+    <option value="">Select Rating</option>
+    <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+    <option value="4">⭐⭐⭐⭐ Very Good</option>
+    <option value="3">⭐⭐⭐ Good</option>
+    <option value="2">⭐⭐ Fair</option>
+    <option value="1">⭐ Poor</option>
+   </select>
+
+   <label>Your Review (Optional)</label>
+   <textarea id="review-${escapeHTML(b.id)}"
+    maxlength="500"
+    rows="3"
+    placeholder="Write your experience..."></textarea>
+
+   <button type="button"
+    class="green"
+    data-submit-rating="${escapeHTML(b.id)}">
+    Submit Rating
+   </button>
+  </div>
+ `;
+}
+
+// SUBMIT CUSTOMER RATING
+$("bookingList").addEventListener("click",async event=>{
+
+ const button=event.target.closest("button[data-submit-rating]");
+ if(!button)return;
+
+ if(!currentCustomer)return alert("Please login first.");
+
+ const bookingId=button.dataset.submitRating;
+ const rating=Number($("rating-"+bookingId)?.value);
+ const review=$("review-"+bookingId)?.value.trim()||"";
+
+ if(!Number.isInteger(rating)||rating<1||rating>5){
+  alert("Please select a rating from 1 to 5 stars.");
+  return;
+ }
+
+ if(review.length>500){
+  alert("Review 500 characters ମଧ୍ୟରେ ରଖ।");
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent="Submitting...";
+
+ try{
+
+  const bookingRef=doc(db,"bookings",bookingId);
+  const snap=await getDoc(bookingRef);
+
+  if(!snap.exists())throw new Error("Booking not found.");
+
+  const data=snap.data();
+
+  if(data.userId!==currentCustomer.uid){
+   throw new Error("This booking does not belong to you.");
+  }
+
+  if(data.bookingStatus!=="completed"){
+   throw new Error("Rating is available only after service completion.");
+  }
+
+  if(data.customerRating!==undefined && data.customerRating!==null){
+   throw new Error("You have already submitted your rating.");
+  }
+
+  await updateDoc(bookingRef,{
+   customerRating:rating,
+   customerReview:review,
+   customerRatedAt:serverTimestamp()
+  });
+
+  alert("✓ Thank you! Your rating has been submitted successfully.");
+
+ }catch(error){
+
+  console.error("Rating error:",error);
+  alert("Rating Error: "+error.message);
+
+ }finally{
+  button.disabled=false;
+  button.textContent="Submit Rating";
+ }
+});
+
 // BOOKING HISTORY
 function renderBookingHistory(){
 
@@ -771,6 +899,7 @@ function renderBookingHistory(){
     <p>Booking Fee: ₹${Number(b.bookingFee??20)}</p>
     ${paid?receipt:pendingReceipt}
     ${!paid&&b.paymentProofStatus!=="submitted"?`<p class="muted">UTR Number ଏପର୍ଯ୍ୟନ୍ତ Submit ହୋଇନାହିଁ।</p>`:""}
+    ${renderCustomerRating(b)}
    </div>
   `;
  }).join("");
@@ -834,10 +963,7 @@ $("bookingList").addEventListener("click",event=>{
  printWindow.document.close();
 });
 
-// ===================================
 // DESIGN GALLERY - CATEGORY SEPARATION
-// ===================================
-
 function loadDesignGallery(){
 
  onSnapshot(collection(db,"designs"),snapshot=>{
@@ -862,17 +988,9 @@ function getDesignCategory(design){
 
  const category=String(design.category||"Other").trim().toLowerCase();
 
- if(category.includes("kitchen")){
-  return "KITCHEN DESIGNS";
- }
-
- if(category.includes("ceiling")){
-  return "CEILING DESIGNS";
- }
-
- if(category.includes("tv")||category.includes("unit")){
-  return "TV UNIT DESIGNS";
- }
+ if(category.includes("kitchen"))return "KITCHEN DESIGNS";
+ if(category.includes("ceiling"))return "CEILING DESIGNS";
+ if(category.includes("tv")||category.includes("unit"))return "TV UNIT DESIGNS";
 
  return "OTHER DESIGNS";
 }
@@ -910,8 +1028,6 @@ function renderDesignGallery(){
  gallery.innerHTML=categoryOrder.map(category=>{
 
   const designs=groups[category];
-
-  // Empty category will not be displayed
   if(!designs.length)return "";
 
   const cards=designs.map(d=>{
@@ -921,21 +1037,16 @@ function renderDesignGallery(){
 
    return `
     <div class="design-card ${selected?"selected":""}">
-
      ${image
       ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(d.name||"Design")}" loading="lazy">`
       : "<p>Image unavailable</p>"}
-
      <h4>${escapeHTML(d.name||"Design")}</h4>
-
      <p class="muted">${escapeHTML(d.category||"Other")}</p>
-
      <button type="button"
       data-select-design="${escapeHTML(d.id)}"
       ${!selected&&selectedDesigns.length>=MAX_DESIGNS?"disabled":""}>
       ${selected?"Remove ✓":"Select Design"}
      </button>
-
     </div>
    `;
   }).join("");
@@ -987,13 +1098,10 @@ $("designGallery").addEventListener("click",event=>{
  if(!button)return;
 
  const designId=button.dataset.selectDesign;
-
  const existingIndex=selectedDesigns.findIndex(item=>item.id===designId);
 
  if(existingIndex!==-1){
-
   selectedDesigns.splice(existingIndex,1);
-
  }else{
 
   if(selectedDesigns.length>=MAX_DESIGNS){
