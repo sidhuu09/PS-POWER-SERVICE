@@ -191,11 +191,13 @@ footer a:hover{text-decoration:underline}
   overflow:hidden;
   box-shadow:0 3px 12px #00000012;
 }
-.public-work-card img{
-  width:100%;
-  height:200px;
-  object-fit:cover;
-  display:block;
+.public-work-card img {
+  width: 100%;
+  height: auto !important;
+  max-height: 350px;
+  object-fit: contain !important;
+  display: block;
+  background: #ffffff;
 }
 .public-work-content{
   padding:15px;
