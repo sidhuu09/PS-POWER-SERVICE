@@ -143,6 +143,7 @@ label{font-weight:bold;font-size:14px}
  .discount-card .discount-number{font-size:40px}
 }
 </style>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 
 <body>
@@ -371,7 +372,7 @@ function renderDiscountCard(percent,bookingId){
  }
 
  return `
-  <div class="discount-card">
+  <div class="discount-card" id="discount-card-${escapeHTML(bookingId)}">
 
    <span class="offer-label">🎉 SPECIAL CUSTOMER OFFER</span>
 
@@ -408,6 +409,19 @@ function renderDiscountCard(percent,bookingId){
    </p>
 
   </div>
+  <div class="receipt-actions discount-actions">
+ <button type="button"
+  data-download-discount="${escapeHTML(bookingId)}"
+  class="blue">
+  ⬇ Download Card
+ </button>
+
+ <button type="button"
+  data-print-discount="${escapeHTML(bookingId)}"
+  class="green">
+  🖨 Print Card
+ </button>
+</div>
  `;
 }
 
@@ -1417,7 +1431,163 @@ $("date").min=[
  String(now.getMonth()+1).padStart(2,"0"),
  String(now.getDate()).padStart(2,"0")
 ].join("-");
+/* DISCOUNT CARD DOWNLOAD AS PNG */
+document.addEventListener("click",async event=>{
 
+ const button=event.target.closest("[data-download-discount]");
+ if(!button)return;
+
+ const bookingId=button.dataset.downloadDiscount;
+ const card=$("discount-card-"+bookingId);
+
+ if(!card)return alert("Discount Card ମିଳିଲା ନାହିଁ।");
+
+ if(typeof html2canvas==="undefined"){
+  alert("Download Library Load ହୋଇନାହିଁ। Internet Connection Check କର।");
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent="Downloading...";
+
+ try{
+
+  const canvas=await html2canvas(card,{
+   scale:2,
+   backgroundColor:"#171717",
+   useCORS:true,
+   logging:false
+  });
+
+  const link=document.createElement("a");
+  link.download="PS-POWER-SERVICE-Discount-"+bookingId+".png";
+  link.href=canvas.toDataURL("image/png");
+  link.click();
+
+ }catch(error){
+
+  console.error("Discount download error:",error);
+  alert("Download Failed: "+error.message);
+
+ }finally{
+
+  button.disabled=false;
+  button.textContent="⬇ Download Card";
+
+ }
+});
+
+
+/* PRINT ONLY DISCOUNT CARD */
+document.addEventListener("click",event=>{
+
+ const button=event.target.closest("[data-print-discount]");
+ if(!button)return;
+
+ const bookingId=button.dataset.printDiscount;
+ const card=document.getElementById("discount-card-"+bookingId);
+
+ if(!card)return alert("Discount Card ମିଳିଲା ନାହିଁ।");
+
+ const printWindow=window.open("","_blank");
+
+ if(!printWindow){
+  alert("Popup Block ହୋଇଛି। Browser ରେ Popup Allow କର।");
+  return;
+ }
+
+ printWindow.document.write(`
+ <!DOCTYPE html>
+ <html>
+ <head>
+  <title>PS POWER SERVICE Discount Card</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+
+  <style>
+   *{box-sizing:border-box}
+
+   body{
+    font-family:Arial,sans-serif;
+    background:#fff;
+    padding:20px;
+    margin:0;
+   }
+
+   .discount-card{
+    max-width:550px;
+    margin:20px auto;
+    padding:22px;
+    text-align:center;
+    color:white!important;
+    background:linear-gradient(135deg,#171717,#383027)!important;
+    border:3px solid #ffca28;
+    border-radius:15px;
+    box-shadow:0 5px 18px #00000025;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+   }
+
+   .offer-label{
+    display:inline-block;
+    background:#e53935!important;
+    color:white!important;
+    padding:8px 14px;
+    border-radius:20px;
+    font-weight:bold;
+   }
+
+   .discount-number{
+    color:#ffca28!important;
+    font-size:45px;
+    font-weight:900;
+    margin:15px 0;
+   }
+
+   .discount-card h3{color:white!important}
+   .discount-card p{color:#eee!important;line-height:1.6}
+
+   .discount-id{
+    border:1px dashed #ffca28;
+    padding:12px;
+    overflow-wrap:anywhere;
+   }
+
+   .discount-note{color:#ffca28!important;font-weight:bold}
+
+   .discount-terms{
+    background:#ffffff15!important;
+    padding:12px;
+    border-radius:8px;
+    text-align:left;
+   }
+
+   @media print{
+    body{padding:0}
+    .discount-card{
+     margin:0 auto;
+     box-shadow:none;
+     -webkit-print-color-adjust:exact;
+     print-color-adjust:exact;
+    }
+   }
+  </style>
+ </head>
+
+ <body>
+  ${card.outerHTML}
+
+  <script>
+   window.onload=function(){
+    window.print();
+   };
+  <\/script>
+ </body>
+ </html>
+ `);
+
+ printWindow.document.close();
+
+});
 </script>
 </body>
 </html>
