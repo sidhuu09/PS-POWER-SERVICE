@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#171717">
 <title>Admin Dashboard | PS POWER SERVICE</title>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f5f8;font-family:Arial,sans-serif;color:#222}
@@ -64,11 +66,38 @@ td select{min-width:110px}
 .rating-average{font-size:28px;font-weight:bold;color:#171717}
 .rating-review{background:#f8f8f8;padding:12px;border-radius:8px;overflow-wrap:anywhere}
 .rating-date{font-size:12px;color:#777}
+
+/* CUSTOMER DISCOUNT CARDS */
+.discount-admin-card{
+ background:linear-gradient(145deg,#171717,#292929);
+ color:#fff;
+ border:3px solid #ffca28;
+ border-radius:15px;
+ padding:18px;
+ margin:14px 0;
+ text-align:center;
+ box-shadow:0 4px 14px #0002;
+ overflow-wrap:anywhere;
+}
+.discount-admin-brand{color:#ffca28;font-size:21px;font-weight:900}
+.discount-admin-location{color:#ddd;font-size:12px;margin:5px 0 14px}
+.discount-admin-banner{background:#ffca28;color:#171717;padding:9px;border-radius:7px;font-weight:900;margin:10px 0}
+.discount-admin-congrats{font-size:19px;font-weight:900;margin:15px 0 5px}
+.discount-admin-percent{color:#ff3b30;font-size:54px;font-weight:1000;line-height:1.1}
+.discount-admin-details{background:#fff;color:#171717;border-radius:9px;padding:12px;margin:14px 0;text-align:left}
+.discount-admin-details p{margin:7px 0;font-size:13px;overflow-wrap:anywhere}
+.discount-admin-valid{background:#ffca28;color:#171717;padding:9px;border-radius:7px;font-weight:bold;font-size:12px}
+.discount-admin-thanks{margin-top:13px;font-weight:bold;color:#ffca28}
+.discount-admin-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:10px}
+.discount-admin-actions button{flex:1;min-width:120px}
+.discount-admin-empty{background:#fff8dc;padding:14px;border-radius:9px}
+
 @media(max-width:500px){
  .receipt{padding:14px}
  .receipt-row{font-size:13px}
  header h2{font-size:16px}
  .card{padding:14px}
+ .discount-admin-percent{font-size:46px}
 }
 @media print{
  body{background:white}
@@ -124,6 +153,21 @@ Customer UTR ନମ୍ବର ଓ Payment App Name ନିଜ UPI transaction hist
 <tr><td colspan="12">Loading bookings...</td></tr>
 </tbody>
 </table>
+</div>
+</section>
+
+<!-- CUSTOMER DISCOUNT CARDS -->
+<section class="card">
+<h3>🎉 Customer Discount Cards</h3>
+<p class="small">Customer ଙ୍କ Booking ଅନୁସାରେ 10%–30% Discount Card ଏଠାରେ ଦେଖାଯିବ।</p>
+<div class="grid">
+ <div class="stat">
+  <b>Total Discount Cards</b>
+  <h2 id="totalDiscountCards">0</h2>
+ </div>
+</div>
+<div id="adminDiscountCards">
+ <p class="small">Loading Discount Cards...</p>
 </div>
 </section>
 
@@ -456,9 +500,12 @@ function loadBookings(){
   $("utrSubmitted").textContent=bookings.filter(b=>b.paymentProofStatus==="submitted").length;
 
   renderBookings();
+  renderAdminDiscountCards();
+
  },e=>{
   $("bookingTableBody").innerHTML=
    `<tr><td colspan="12">Bookings load error: ${safe(e.message)}</td></tr>`;
+  $("adminDiscountCards").textContent="Discount Cards load error: "+e.message;
  });
 }
 
@@ -594,6 +641,236 @@ function renderBookings(){
   `;
  }).join("");
 }
+
+// =======================================
+// ADMIN CUSTOMER DISCOUNT CARDS
+// =======================================
+function renderAdminDiscountCard(b){
+
+ const discount=Number(b.discountPercent);
+
+ if(!Number.isInteger(discount)||discount<10||discount>30){
+  return "";
+ }
+
+ const bookingId=safe(b.id);
+
+ return `
+  <div class="discount-admin-card"
+       id="admin-discount-${bookingId}">
+
+   <div class="discount-admin-brand">
+    PS POWER SERVICE
+   </div>
+
+   <div class="discount-admin-location">
+    ELECTRICAL SERVICE & REPAIR
+    <br>
+    DAKULUGUDA, ODISHA
+   </div>
+
+   <div class="discount-admin-banner">
+    🎉 SPECIAL CUSTOMER DISCOUNT 🎉
+   </div>
+
+   <div class="discount-admin-congrats">
+    CONGRATULATIONS!
+   </div>
+
+   <div style="font-size:13px;color:#fff">
+    Dear ${safe(b.customerName||"Customer")}
+   </div>
+
+   <div class="discount-admin-percent">
+    ${discount}% OFF
+   </div>
+
+   <div style="font-size:13px;color:#ffca28;font-weight:bold">
+    ON YOUR SERVICE CHARGES
+   </div>
+
+   <div class="discount-admin-details">
+    <p><b>Customer:</b> ${safe(b.customerName||"Customer")}</p>
+    <p><b>Phone:</b> ${safe(b.customerPhone||"-")}</p>
+    <p><b>Service:</b> ${safe(b.service||"-")}</p>
+    <p><b>Booking ID:</b> ${bookingId}</p>
+    <p><b>Booking Date:</b> ${safe(b.bookingDate||b.date||"-")}</p>
+   </div>
+
+   <div class="discount-admin-valid">
+    VALID FOR THIS BOOKING ONLY
+   </div>
+
+   <div style="font-size:11px;color:#eee;margin-top:10px">
+    * Discount applies only to service charges.
+    ₹20 booking fee is excluded.
+    Final bill will be adjusted by Admin.
+   </div>
+
+   <div class="discount-admin-thanks">
+    THANK YOU FOR CHOOSING PS POWER SERVICE ❤️
+   </div>
+  </div>
+
+  <div class="discount-admin-actions no-print">
+   <button class="green"
+    data-discount-action="download"
+    data-id="${bookingId}">
+    Download Card
+   </button>
+
+   <button class="dark"
+    data-discount-action="print"
+    data-id="${bookingId}">
+    Print / Save PDF
+   </button>
+  </div>
+ `;
+}
+
+function renderAdminDiscountCards(){
+
+ const box=$("adminDiscountCards");
+
+ const eligible=bookings.filter(b=>{
+  const n=Number(b.discountPercent);
+  return Number.isInteger(n)&&n>=10&&n<=30;
+ });
+
+ $("totalDiscountCards").textContent=eligible.length;
+
+ if(!eligible.length){
+  box.innerHTML=`
+   <div class="discount-admin-empty">
+    No customer discount cards found.
+   </div>
+  `;
+  return;
+ }
+
+ box.innerHTML=eligible.map(b=>`
+  <div class="item">
+   <p><b>Customer:</b> ${safe(b.customerName||"Customer")}</p>
+   <p><b>Booking ID:</b> ${safe(b.id)}</p>
+   <p><b>Discount:</b> ${Number(b.discountPercent)}% OFF</p>
+   ${renderAdminDiscountCard(b)}
+  </div>
+ `).join("");
+}
+
+// DOWNLOAD DISCOUNT CARD
+async function downloadAdminDiscountCard(button){
+
+ const id=button.dataset.id;
+ const card=$("admin-discount-"+id);
+
+ if(!card){
+  alert("Discount Card not found.");
+  return;
+ }
+
+ if(typeof html2canvas!=="function"){
+  alert("Image download library not loaded. Please refresh the page.");
+  return;
+ }
+
+ button.disabled=true;
+ const oldText=button.textContent;
+ button.textContent="Downloading...";
+
+ try{
+  const canvas=await html2canvas(card,{
+   scale:2,
+   backgroundColor:"#171717",
+   useCORS:true
+  });
+
+  const link=document.createElement("a");
+  link.download="PS-POWER-SERVICE-DISCOUNT-"+id+".png";
+  link.href=canvas.toDataURL("image/png");
+  link.click();
+
+ }catch(error){
+  console.error(error);
+  alert("Download error: "+error.message);
+ }finally{
+  button.disabled=false;
+  button.textContent=oldText;
+ }
+}
+
+// PRINT DISCOUNT CARD
+function printAdminDiscountCard(button){
+
+ const id=button.dataset.id;
+ const card=$("admin-discount-"+id);
+
+ if(!card){
+  alert("Discount Card not found.");
+  return;
+ }
+
+ const printWindow=window.open("","_blank");
+
+ if(!printWindow){
+  alert("Print window blocked. Browser popup allow କର।");
+  return;
+ }
+
+ printWindow.document.write(`
+  <!DOCTYPE html>
+  <html>
+  <head>
+   <title>PS POWER SERVICE Discount Card</title>
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <style>
+    body{font-family:Arial,sans-serif;padding:20px;background:#fff}
+    .discount-admin-card{
+     max-width:500px;margin:20px auto;
+     background:linear-gradient(145deg,#171717,#292929);
+     color:#fff;border:3px solid #ffca28;border-radius:15px;
+     padding:18px;text-align:center;overflow-wrap:anywhere;
+     -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+    .discount-admin-brand{color:#ffca28;font-size:21px;font-weight:900}
+    .discount-admin-location{color:#ddd;font-size:12px;margin:5px 0 14px}
+    .discount-admin-banner{background:#ffca28;color:#171717;padding:9px;border-radius:7px;font-weight:900;margin:10px 0}
+    .discount-admin-congrats{font-size:19px;font-weight:900;margin:15px 0 5px}
+    .discount-admin-percent{color:#ff3b30;font-size:54px;font-weight:1000;line-height:1.1}
+    .discount-admin-details{background:#fff;color:#171717;border-radius:9px;padding:12px;margin:14px 0;text-align:left}
+    .discount-admin-details p{margin:7px 0;font-size:13px}
+    .discount-admin-valid{background:#ffca28;color:#171717;padding:9px;border-radius:7px;font-weight:bold;font-size:12px}
+    .discount-admin-thanks{margin-top:13px;font-weight:bold;color:#ffca28}
+    @page{margin:10mm}
+   </style>
+  </head>
+  <body>
+   ${card.outerHTML}
+   <script>
+    window.onload=function(){window.print()};
+   <\/script>
+  </body>
+  </html>
+ `);
+
+ printWindow.document.close();
+}
+
+// DISCOUNT CARD BUTTON ACTIONS
+$("adminDiscountCards").addEventListener("click",async e=>{
+
+ const button=e.target.closest("button[data-discount-action]");
+
+ if(!button||!isAdmin)return;
+
+ if(button.dataset.discountAction==="download"){
+  await downloadAdminDiscountCard(button);
+ }
+
+ if(button.dataset.discountAction==="print"){
+  printAdminDiscountCard(button);
+ }
+});
 
 // ADMIN PAYMENT RECEIPT
 function showAdminReceipt(b){
