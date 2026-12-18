@@ -79,35 +79,184 @@ label{font-weight:bold;font-size:14px}
 .booking-success h3{color:#168a45;margin:0 0 10px}
 .booking-success p{line-height:1.55;margin:8px 0}
 .booking-success .call-btn{display:inline-block;margin-top:8px;padding:12px 18px;border-radius:7px;background:#168a45;color:#fff;font-weight:bold;text-decoration:none}
-
-/* RANDOM DISCOUNT CARD */
+/* PREMIUM BLACK & GOLD DISCOUNT CARD */
 .discount-card{
- background:linear-gradient(135deg,#171717,#383027);
- color:white;border:2px solid #ffca28;
- border-radius:14px;padding:18px;margin:16px 0;
- text-align:center;box-shadow:0 5px 18px #00000025;
+ background:
+  radial-gradient(circle at top,#292929 0%,#101010 65%);
+ color:#fff;
+ border:3px solid #d4af37;
+ border-radius:18px;
+ padding:22px 18px;
+ margin:18px 0;
+ text-align:center;
+ box-shadow:
+  0 8px 25px #00000040,
+  inset 0 0 0 2px #d4af3740;
+ position:relative;
+ overflow:hidden;
 }
+
+.discount-card .brand-title{
+ color:#ffd700;
+ font-size:25px;
+ font-weight:900;
+ letter-spacing:2px;
+ margin:5px 0;
+}
+
+.discount-card .brand-subtitle{
+ color:#f5e6b3;
+ font-size:11px;
+ letter-spacing:2px;
+ margin:5px 0;
+}
+
+.discount-card .brand-location{
+ color:#ccc;
+ font-size:12px;
+ margin:5px 0 18px;
+}
+
 .discount-card .offer-label{
- display:inline-block;background:#e53935;color:white;
- padding:6px 13px;border-radius:20px;
- font-size:12px;font-weight:bold;letter-spacing:1px;
+ display:inline-block;
+ background:linear-gradient(135deg,#d4af37,#fff0a6);
+ color:#171717;
+ padding:8px 17px;
+ border-radius:30px;
+ font-size:12px;
+ font-weight:900;
+ letter-spacing:1px;
+ box-shadow:0 3px 12px #d4af3740;
 }
+
+.discount-card .valid-label{
+ display:inline-block;
+ background:#d62828;
+ color:#fff;
+ padding:6px 13px;
+ border-radius:5px;
+ font-size:11px;
+ font-weight:bold;
+ letter-spacing:1px;
+ margin:12px 0 5px;
+}
+
 .discount-card .discount-number{
- color:#ffca28;font-size:45px;font-weight:900;margin:12px 0;
+ display:inline-block;
+ color:#ff3030;
+ font-size:55px;
+ font-weight:1000;
+ line-height:1.1;
+ margin:15px 0;
+ padding:12px 20px;
+ border:2px dashed #fff;
+ border-radius:12px;
+ text-shadow:0 3px 12px #ff000050;
 }
-.discount-card h3{color:white;margin:5px 0}
-.discount-card p{color:#eee;font-size:13px;line-height:1.5}
+
+.discount-card .congratulations{
+ color:#fff;
+ font-size:22px;
+ font-weight:900;
+ margin:10px 0;
+}
+
+.discount-card .special-message{
+ color:#ffd700;
+ font-size:15px;
+ font-weight:bold;
+ margin:12px 0;
+ line-height:1.6;
+}
+
 .discount-card .discount-id{
- background:#ffffff15;border:1px dashed #ffca28;
- border-radius:7px;padding:9px;margin-top:12px;
- overflow-wrap:anywhere;font-size:12px;
+ background:#050505;
+ color:#ffd700;
+ border:1px solid #d4af37;
+ border-radius:9px;
+ padding:12px;
+ margin:15px 0;
+ overflow-wrap:anywhere;
+ font-size:12px;
 }
-.discount-card .discount-note{color:#ffca28;font-weight:bold}
+
+.discount-card .discount-note{
+ color:#ffd700;
+ font-weight:bold;
+ font-size:13px;
+ line-height:1.6;
+}
+
 .discount-card .discount-terms{
- background:#ffffff12;border-radius:8px;
- padding:12px;margin-top:12px;text-align:left;
+ background:#181818;
+ border:1px solid #8c7025;
+ border-radius:10px;
+ padding:13px;
+ margin-top:15px;
+ text-align:left;
 }
-.discount-card .discount-terms p{margin:6px 0}
+
+.discount-card .discount-terms h4{
+ color:#ffd700;
+ margin:0 0 10px;
+ font-size:14px;
+}
+
+.discount-card .discount-terms p{
+ color:#eee;
+ font-size:12px;
+ margin:7px 0;
+ line-height:1.6;
+}
+
+.discount-card .service-strip{
+ background:#252015;
+ border:1px solid #d4af37;
+ color:#ffd700;
+ padding:10px;
+ border-radius:8px;
+ margin-top:14px;
+ font-size:12px;
+ font-weight:bold;
+ letter-spacing:.5px;
+}
+
+.discount-card .thank-you{
+ color:#ffd700;
+ font-size:14px;
+ font-weight:900;
+ margin:17px 0 5px;
+ letter-spacing:1px;
+}
+
+.discount-actions{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin:12px 0 18px;
+}
+
+.discount-actions button{
+ flex:1;
+ min-width:130px;
+}
+
+@media(max-width:500px){
+ .discount-card{
+  padding:18px 12px;
+  border-radius:14px;
+ }
+ .discount-card .brand-title{
+  font-size:21px;
+ }
+ .discount-card .discount-number{
+  font-size:43px;
+  padding:10px 14px;
+ }
+ .discount-card .congratulations{
+  font-size:19px;
+ }
+}
 
 /* CUSTOMER RATING */
 .rating-box{
@@ -360,7 +509,7 @@ function generateDiscountPercent(){
  return 10+(randomArray[0]%range);
 }
 
-/* UPDATED DISCOUNT CARD */
+/* PREMIUM DISCOUNT CARD */
 function renderDiscountCard(percent,bookingId){
 
  if(percent===undefined||percent===null)return "";
@@ -371,24 +520,52 @@ function renderDiscountCard(percent,bookingId){
   return "";
  }
 
+ const safeId=escapeHTML(bookingId);
+
  return `
-  <div class="discount-card" id="discount-card-${escapeHTML(bookingId)}">
+  <div class="discount-card" id="discount-card-${safeId}">
 
-   <span class="offer-label">🎉 SPECIAL CUSTOMER OFFER</span>
+   <div class="brand-title">PS POWER SERVICE</div>
 
-   <h3>CONGRATULATIONS!</h3>
+   <div class="brand-subtitle">
+    ELECTRICAL SERVICE & REPAIR
+   </div>
 
-   <div class="discount-number">${discount}% OFF</div>
+   <div class="brand-location">
+    📍 Dakuluguda
+   </div>
 
-   <h3>You Won a Special Discount!</h3>
+   <span class="offer-label">
+    🎉 SPECIAL CUSTOMER OFFER 🎉
+   </span>
+
+   <br>
+
+   <span class="valid-label">
+    ✓ SPECIAL DISCOUNT AWARDED
+   </span>
+
+   <div class="congratulations">
+    CONGRATULATIONS!
+   </div>
+
+   <div class="discount-number">
+    ${discount}% OFF
+   </div>
+
+   <div class="special-message">
+    You Won a Special Discount!
+   </div>
 
    <p>
-    Thank you for booking with
+    Thank you for choosing
     <b>PS POWER SERVICE</b>.
+    We appreciate your trust.
    </p>
 
    <div class="discount-id">
-    Booking ID: <b>${escapeHTML(bookingId)}</b>
+    🎫 YOUR BOOKING ID<br>
+    <b>${safeId}</b>
    </div>
 
    <p class="discount-note">
@@ -396,35 +573,48 @@ function renderDiscountCard(percent,bookingId){
    </p>
 
    <div class="discount-terms">
-    <p><b>Discount Terms & Conditions</b></p>
+
+    <h4>📌 DISCOUNT TERMS & CONDITIONS</h4>
+
     <p>✓ Valid for this booking only.</p>
+
     <p>✓ Discount applies only to the Service Charges.</p>
+
     <p>✓ ₹20 Booking Fee is not included in this discount.</p>
+
     <p>✓ Admin will adjust the discount in the final service bill.</p>
+
+    <p>✓ Show your Booking ID to Admin when the final bill is prepared.</p>
+
    </div>
 
-   <p>
-    Please show this Booking ID to our Admin when your
-    final service bill is prepared.
-   </p>
+   <div class="service-strip">
+    ELECTRICAL WORK • QUALITY SERVICE • SAFETY FIRST
+   </div>
+
+   <div class="thank-you">
+    THANK YOU FOR CHOOSING US!
+   </div>
 
   </div>
-  <div class="receipt-actions discount-actions">
- <button type="button"
-  data-download-discount="${escapeHTML(bookingId)}"
-  class="blue">
-  ⬇ Download Card
- </button>
 
- <button type="button"
-  data-print-discount="${escapeHTML(bookingId)}"
-  class="green">
-  🖨 Print Card
- </button>
-</div>
+  <div class="receipt-actions discount-actions">
+
+   <button type="button"
+    data-download-discount="${safeId}"
+    class="blue">
+    ⬇ Download Card
+   </button>
+
+   <button type="button"
+    data-print-discount="${safeId}"
+    class="green">
+    🖨 Print Card
+   </button>
+
+  </div>
  `;
 }
-
 /* AUTHENTICATION */
 onAuthStateChanged(auth,async user=>{
 
@@ -1477,8 +1667,7 @@ document.addEventListener("click",async event=>{
  }
 });
 
-
-/* PRINT ONLY DISCOUNT CARD */
+/* PRINT ONLY PREMIUM DISCOUNT CARD */
 document.addEventListener("click",event=>{
 
  const button=event.target.closest("[data-print-discount]");
@@ -1487,7 +1676,10 @@ document.addEventListener("click",event=>{
  const bookingId=button.dataset.printDiscount;
  const card=document.getElementById("discount-card-"+bookingId);
 
- if(!card)return alert("Discount Card ମିଳିଲା ନାହିଁ।");
+ if(!card){
+  alert("Discount Card ମିଳିଲା ନାହିଁ।");
+  return;
+ }
 
  const printWindow=window.open("","_blank");
 
@@ -1516,50 +1708,100 @@ document.addEventListener("click",event=>{
    .discount-card{
     max-width:550px;
     margin:20px auto;
-    padding:22px;
+    padding:22px 18px;
     text-align:center;
-    color:white!important;
-    background:linear-gradient(135deg,#171717,#383027)!important;
-    border:3px solid #ffca28;
-    border-radius:15px;
-    box-shadow:0 5px 18px #00000025;
+    color:#fff!important;
+    background:#101010!important;
+    border:3px solid #d4af37;
+    border-radius:18px;
     -webkit-print-color-adjust:exact;
     print-color-adjust:exact;
    }
 
+   .brand-title{
+    color:#ffd700!important;
+    font-size:25px;
+    font-weight:900;
+    letter-spacing:2px;
+   }
+
+   .brand-subtitle{color:#f5e6b3!important;font-size:11px}
+   .brand-location{color:#ccc!important;font-size:12px}
+
    .offer-label{
     display:inline-block;
-    background:#e53935!important;
-    color:white!important;
-    padding:8px 14px;
-    border-radius:20px;
-    font-weight:bold;
+    background:#d4af37!important;
+    color:#171717!important;
+    padding:8px 17px;
+    border-radius:30px;
+    font-weight:900;
+   }
+
+   .valid-label{
+    display:inline-block;
+    background:#d62828!important;
+    color:#fff!important;
+    padding:6px 13px;
+    border-radius:5px;
+   }
+
+   .congratulations{
+    color:#fff!important;
+    font-size:22px;
+    font-weight:900;
    }
 
    .discount-number{
-    color:#ffca28!important;
-    font-size:45px;
-    font-weight:900;
-    margin:15px 0;
+    display:inline-block;
+    color:#ff3030!important;
+    font-size:55px;
+    font-weight:1000;
+    padding:12px 20px;
+    border:2px dashed #fff;
+    border-radius:12px;
    }
 
-   .discount-card h3{color:white!important}
-   .discount-card p{color:#eee!important;line-height:1.6}
+   .special-message{color:#ffd700!important;font-weight:bold}
+
+   .discount-card p{color:#eee!important;font-size:13px;line-height:1.6}
 
    .discount-id{
-    border:1px dashed #ffca28;
+    background:#050505!important;
+    color:#ffd700!important;
+    border:1px solid #d4af37;
+    border-radius:9px;
     padding:12px;
+    margin:15px 0;
     overflow-wrap:anywhere;
+    font-size:12px;
    }
 
-   .discount-note{color:#ffca28!important;font-weight:bold}
+   .discount-note{color:#ffd700!important;font-weight:bold}
 
    .discount-terms{
-    background:#ffffff15!important;
-    padding:12px;
-    border-radius:8px;
+    background:#181818!important;
+    border:1px solid #8c7025;
+    border-radius:10px;
+    padding:13px;
+    margin-top:15px;
     text-align:left;
    }
+
+   .discount-terms h4{color:#ffd700!important}
+   .discount-terms p{color:#eee!important;font-size:12px}
+
+   .service-strip{
+    background:#252015!important;
+    border:1px solid #d4af37;
+    color:#ffd700!important;
+    padding:10px;
+    border-radius:8px;
+    margin-top:14px;
+    font-size:12px;
+    font-weight:bold;
+   }
+
+   .thank-you{color:#ffd700!important;font-weight:900}
 
    @media print{
     body{padding:0}
@@ -1586,8 +1828,8 @@ document.addEventListener("click",event=>{
  `);
 
  printWindow.document.close();
-
 });
+
 </script>
 </body>
 </html>
