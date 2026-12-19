@@ -38,7 +38,22 @@ body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#222}
   display:flex;justify-content:space-between;align-items:center;
   gap:12px;position:sticky;top:0;z-index:1000
 }
-.logo{font-size:21px;font-weight:bold;color:var(--yellow);white-space:nowrap}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  font-weight: bold;
+  color: #ffd500;
+}
+
+.logo img {
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ffd500;
+}
 .main-header nav{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:3px}
 .main-header nav a{color:#fff;text-decoration:none;padding:9px 10px;border-radius:5px;font-size:13px}
 .main-header nav a:hover,.main-header nav a:focus{background:var(--yellow);color:var(--ink)}
@@ -263,7 +278,10 @@ footer a:hover{text-decoration:underline}
 <body>
 
 <header class="main-header">
-  <div class="logo">⚡ PS POWER SERVICE</div>
+  <div class="logo">
+  <img src="images/mrlogo.png" alt="MR SIDHU ELECTRICAL SERVICES">
+  <span>PS POWER SERVICE</span>
+  </div>
   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-expanded="false">☰</button>
   <nav id="mainNav">
     <a href="#home">Home</a>
