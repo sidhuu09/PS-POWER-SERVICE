@@ -41,19 +41,23 @@ body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#222}
 .logo {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   font-size: 21px;
   font-weight: bold;
   color: #ffd500;
+  flex-shrink: 0;
 }
 
 .logo img {
-  width: 55px;
-  height: 55px;
+  width: 75px;
+  height: 75px;
+  object-fit: contain;
   border-radius: 50%;
-  object-fit: cover;
   border: 2px solid #ffd500;
+  flex-shrink: 0;
+  padding: 2px;
 }
+
 .main-header nav{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:3px}
 .main-header nav a{color:#fff;text-decoration:none;padding:9px 10px;border-radius:5px;font-size:13px}
 .main-header nav a:hover,.main-header nav a:focus{background:var(--yellow);color:var(--ink)}
@@ -165,6 +169,19 @@ footer a:hover{text-decoration:underline}
   .main-header nav a{padding:12px;border-bottom:1px solid #444}
 }
 @media(max-width:600px){
+  .logo {
+  font-size: 17px;
+  gap: 8px;
+}
+
+.logo img {
+  width: 65px;
+  height: 65px;
+}
+
+.main-header {
+  padding: 10px 12px;
+}
   .logo{font-size:18px}
   section{padding:22px 12px}
   .panel{padding:14px}
